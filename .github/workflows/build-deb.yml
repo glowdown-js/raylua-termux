@@ -12,9 +12,14 @@ jobs:
           git clone https://github.com/glowdown-js/raylua-termux.git raylua-termux
           ls raylua-termux
 
+      - name: Set up QEMU for arm64
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
       - name: Build in Termux Docker
         run: |
-          docker run --rm -v $PWD/raylua-termux:/work -w /work termux/termux-docker:aarch64 bash -c "
+          docker run --rm --platform linux/arm64 -v $PWD/raylua-termux:/work -w /work termux/termux-docker:aarch64 bash -c "
           pkg update -y
           pkg install -y clang luajit make git
           git clone --depth 1 https://github.com/raysan5/raylib raylib
