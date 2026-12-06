@@ -1,10 +1,9 @@
 TERMUX_PKG_HOMEPAGE="https://github.com/glowdown-js/raylua-termux"
 TERMUX_PKG_DESCRIPTION="Lua + raylib + C, one pkg for Termux"
 TERMUX_PKG_LICENSE="MIT"
-TERMUX_PKG_MAINTAINER="you"
+TERMUX_PKG_MAINTAINER="glowdown-js"
 TERMUX_PKG_VERSION="1.0.0"
-TERMUX_PKG_SRCURL="https://github.com/glowdown-js/raylua-termux"
-TERMUX_PKG_GIT_BRANCH="main"
+TERMUX_PKG_SRCURL="https://github.com/glowdown-js/raylua-termux/archive/refs/heads/main.tar.gz"
 TERMUX_PKG_AUTO_UPDATE=false
 TERMUX_PKG_DEPENDS="clang, luajit, lua, bash, coreutils, grep, sed, make, git"
 TERMUX_PKG_BUILD_IN_SRC=true
