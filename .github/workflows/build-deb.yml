@@ -6,30 +6,26 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: termux/termux-docker:aarch64
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build raylua
+      - name: Build in Termux Docker
         run: |
+          docker run --rm -v $PWD:/work -w /work termux/termux-docker:aarch64 bash -c "
           pkg update -y
           pkg install -y clang luajit make git
           git clone --depth 1 https://github.com/raysan5/raylib raylib
           git clone --depth 1 https://github.com/LuaJIT/LuaJIT luajit
           cd luajit/src
-          make -j$(nproc) HOST_CC="gcc" TARGET_SYS=Linux TARGET_ARCH=arm64
+          make -j\$(nproc) HOST_CC='gcc' TARGET_SYS=Linux TARGET_ARCH=arm64
           cd ../..
           luajit/src/luajit tools/genbind.lua src/raylib.lua
           cd raylib/src
-          make -j$(nproc) PLATFORM=PLATFORM_DESKTOP GRAPHICS=GRAPHICS_API_OPENGL_ES2 RAYLIB_LIBTYPE=SHARED CC=$CC
+          make -j\$(nproc) PLATFORM=PLATFORM_DESKTOP GRAPHICS=GRAPHICS_API_OPENGL_ES2 RAYLIB_LIBTYPE=SHARED CC=\$CC
           cd ../..
-          $CC -O2 -o raylua src/main.c -Iluajit/src luajit/src/libluajit.a -lm -ldl
+          \$CC -O2 -o raylua src/main.c -Iluajit/src luajit/src/libluajit.a -lm -ldl
           ls -lh raylua src/raylib.lua raylib/src/libraylib.so
-
-      - name: Make .deb
-        run: |
           mkdir -p deb/DEBIAN deb/data/data/com.termux/files/usr/bin deb/data/data/com.termux/files/usr/lib deb/data/data/com.termux/files/usr/include deb/data/data/com.termux/files/usr/share/raylua
           cp raylua deb/data/data/com.termux/files/usr/bin/raylua
           cp raylib/src/libraylib.so deb/data/data/com.termux/files/usr/lib/libraylib.so
@@ -38,9 +34,10 @@ jobs:
           cp raylib/src/rlgl.h deb/data/data/com.termux/files/usr/include/rlgl.h
           cp raylib/src/rcamera.h deb/data/data/com.termux/files/usr/include/rcamera.h
           cp src/raylib.lua deb/data/data/com.termux/files/usr/share/raylua/raylib.lua
-          printf "Package: raylua\nVersion: 1.0.0\nArchitecture: aarch64\nMaintainer: you\nDepends: clang, luajit, lua, bash\nDescription: Lua + raylib + C for Termux\n" > deb/DEBIAN/control
+          printf 'Package: raylua\nVersion: 1.0.0\nArchitecture: aarch64\nMaintainer: you\nDepends: clang, luajit, lua, bash\nDescription: Lua + raylib + C for Termux\n' > deb/DEBIAN/control
           dpkg-deb --build deb raylua_1.0.0_aarch64.deb
           ls -lh raylua_1.0.0_aarch64.deb
+          "
 
       - name: Upload .deb
         uses: actions/upload-artifact@v4
