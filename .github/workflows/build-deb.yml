@@ -7,7 +7,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/termux/termux-docker:aarch64
+      image: termux/termux-docker:aarch64
     steps:
       - name: Checkout
         uses: actions/checkout@v4
