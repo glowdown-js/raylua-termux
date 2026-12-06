@@ -1,39 +1,30 @@
 name: Build Termux .deb
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
       - name: Clone termux-packages
         run: |
           git clone --depth 1 https://github.com/termux/termux-packages
-
       - name: Copy our package in
         run: |
           cp -r packages/raylua termux-packages/packages/
           ls termux-packages/packages/raylua/
-
       - name: Build .deb
         run: |
           cd termux-packages
           ./build-package.sh -a aarch64 raylua
-
       - name: Upload .deb
         uses: actions/upload-artifact@v4
         with:
           name: raylua-deb
           path: termux-packages/output/*.deb
-
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
